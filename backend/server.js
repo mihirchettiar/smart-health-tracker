@@ -3,7 +3,7 @@
 // ============================================================
 const express = require('express');
 const mongoose = require('mongoose');
-const cors = require('cors');
+const cors = require('cors'); 
 const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
@@ -19,36 +19,42 @@ const { errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
-// ── Security Middleware ──────────────────────────────────────
+// ── Security & CORS Middleware ───────────────────────────────
 app.use(helmet());
+
+// Updated CORS to allow both your local testing and your live Netlify site
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: [
+    'http://localhost:5173', 
+    'https://goatedhealthtracker.netlify.app'
+  ],
   credentials: true
 }));
 
 // ── Rate Limiting ────────────────────────────────────────────
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
+  windowMs: 15 * 60 * 1000, 
   max: 100,
   message: { error: 'Too many requests, please try again later.' }
 });
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  message: { error: 'Too many auth attempts, please try again later.' }
-});
 
 app.use('/api/', limiter);
-app.use('/api/auth/', authLimiter);
 
 // ── Body Parser ──────────────────────────────────────────────
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// ── Logger (dev only) ────────────────────────────────────────
-if (process.env.NODE_ENV === 'development') {
-  app.use(morgan('dev'));
-}
+// ── Logger ───────────────────────────────────────────────────
+app.use(morgan('dev'));
+
+// ── Root Route (FIXES THE "ROUTE NOT FOUND" ERROR) ───────────
+app.get('/', (req, res) => {
+  res.json({ 
+    status: 'success', 
+    message: 'Smart Health Tracker API is Live and Connected!',
+    documentation: '/api/health-check'
+  });
+});
 
 // ── Routes ───────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
@@ -73,20 +79,23 @@ app.use(errorHandler);
 // ── Database Connection ──────────────────────────────────────
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/smart-health-tracker');
-    console.log('✅ MongoDB Connected');
+    // Priority given to MONGODB_URI from Render Environment Variables
+    const connString = process.env.MONGODB_URI;
+    await mongoose.connect(connString);
+    console.log('✅ MongoDB Connected Successfully');
   } catch (err) {
     console.error('❌ MongoDB connection error:', err.message);
-    process.exit(1);
+    // Don't exit immediately on Render, let it try to reconnect
   }
 };
 
 // ── Start Server ─────────────────────────────────────────────
+// Render uses process.env.PORT automatically
 const PORT = process.env.PORT || 5000;
+
 connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Server is running on port ${PORT}`);
   });
 });
 
