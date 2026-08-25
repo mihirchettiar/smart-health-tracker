@@ -4,7 +4,9 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://smart-health-tracker-2.onrender.com/api',
+  baseURL: import.meta.env.VITE_API_URL 
+    ? `${import.meta.env.VITE_API_URL}/api` 
+    : 'https://smart-health-tracker-ok8e.onrender.com/api',
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' }
 });
