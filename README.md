@@ -193,7 +193,7 @@ smart-health-tracker/
 
 ## 📡 API Documentation
 
-Base URL: `http://localhost:5000/api`
+Base URL: `http://[https://smart-health-tracker-2.onrender.com](https://smart-health-tracker-2.onrender.com)/api`
 
 ### Authentication
 
@@ -290,7 +290,7 @@ npm run dev
 
 ### Step 4: Open in browser
 - Frontend: http://localhost:5173
-- Backend API: http://localhost:5000/api/health-check
+- Backend API: http://[https://smart-health-tracker-2.onrender.com](https://smart-health-tracker-2.onrender.com)/api/health-check
 
 ---
 
